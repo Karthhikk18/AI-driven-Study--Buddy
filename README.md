@@ -1,143 +1,129 @@
-# 🧠 AI Study Buddy OS
+# AI Study Buddy
 
-A full-stack AI-powered study platform with RAG chat, flashcards, quizzes, concept mind maps, focus flow, gamification, and more.
+AI Study Buddy is a full-stack learning application for organizing study material and using AI-assisted workflows to work with it. The repository includes a Python backend, a React/TypeScript frontend, document parsing and OCR modules, retrieval-related components, chat and quiz APIs, and analytics endpoints.
 
-## ✨ Features
+> **Project status:** In development. Feature availability depends on the current backend and frontend implementation and the configured AI provider credentials. Do not assume every interface or deployment configuration is production-ready.
 
-| Feature | Description |
-|---------|-------------|
-| 🤖 **Buddy AI Chat** | RAG-grounded answers from your uploaded documents |
-| 📚 **Knowledge Vault** | Upload PDFs, images, links — auto-OCR processed |
-| ⚡ **Flashcards** | SM-2 spaced repetition algorithm |
-| 📝 **Quiz & Practice** | Document-grounded quizzes |
-| 🧠 **AI Mind Map** | Interactive concept graph from your notes |
-| ⏱️ **Focus Flow** | Immersive Pomodoro + Web Audio ambient sounds |
-| 🔥 **Study Battle** | Gamified timed quiz with combo XP & sound FX |
-| 📊 **Analytics** | Exam readiness score, activity heatmap, streak |
-| 🎯 **Subject Insights** | AI-powered sidebar summaries + quick actions |
-| 📓 **Study Planner** | Task manager with Kanban / list / calendar views |
+## Implemented application areas
 
----
+The codebase is organized around these areas:
 
-## 🚀 Deployment
+- **Knowledge vault:** Document upload and document-management UI/API.
+- **Document processing:** File parsing, OCR extraction, and preprocessing modules.
+- **AI chat:** Chat API, LLM integration, prompt handling, and conversation memory modules.
+- **Retrieval:** Chunking, embeddings, vector-store, and retriever modules.
+- **Learning tools:** Quiz and analytics APIs, with frontend pages for flashcards, quizzes, mind maps, and study planning.
+- **Frontend:** Dashboard, chat, knowledge vault, analytics, and study-tool pages.
 
-### Option A: Vercel (Frontend) + Railway (Backend) — Recommended
+The repository contains these components; exact behavior should be validated against the running application and configured services.
 
-#### Step 1 — Push to GitHub
+## Architecture
 
-```bash
-git remote add origin https://github.com/YOUR_USERNAME/study-buddy.git
-git push -u origin main
+```mermaid
+flowchart LR
+    User --> Web[React + TypeScript Frontend]
+    Web --> API[Python Backend API]
+    API --> Docs[Document Processing and OCR]
+    API --> RAG[Chunking, Embeddings and Retrieval]
+    API --> LLM[Configured LLM Provider]
+    API --> DB[(Application Database)]
+    API --> Tools[Quiz and Analytics Modules]
 ```
 
-#### Step 2 — Deploy Backend to Railway
+## Technology stack
 
-1. Go to [railway.app](https://railway.app) → **New Project** → **Deploy from GitHub repo**
-2. Select this repository
-3. Railway auto-detects Python via `Procfile`
-4. In **Settings → Variables**, add:
-   ```
-   GEMINI_API_KEY=your_key_here
-   OPENAI_API_KEY=your_key_here   (optional)
-   PORT=8000                       (Railway sets this automatically)
-   ```
-5. In **Settings → Networking**, click **Generate Domain** → copy your URL
-   Example: `https://study-buddy-production.up.railway.app`
-6. Add a **Persistent Volume** (optional but recommended for SQLite data):
-   - Volume path: `/app/backend`
+- **Backend:** Python
+- **Frontend:** React, TypeScript, Vite, Tailwind CSS
+- **AI providers:** Gemini and OpenAI integrations (API keys are optional for local setup but required for provider-backed responses)
+- **Document processing:** PDF/PPTX parsing, image handling, OCR and preprocessing
+- **Retrieval modules:** Chunking, embeddings, vector-store and retrieval components
+- **Persistence:** Database modules included in the backend
 
-#### Step 3 — Deploy Frontend to Vercel
+See [backend/requirements.txt](backend/requirements.txt) and [frontend/package.json](frontend/package.json) for dependency definitions.
 
-1. Go to [vercel.com](https://vercel.com) → **New Project** → import your GitHub repo
-2. Vercel auto-detects `vercel.json`
-3. In **Environment Variables**, add:
-   ```
-   VITE_API_URL=https://study-buddy-production.up.railway.app
-   ```
-4. Click **Deploy** — your app goes live at `https://your-app.vercel.app`
+## Run locally
 
-#### Step 4 — Set up Auto-Deploy via GitHub Actions (optional)
-
-Add these secrets to your GitHub repo (`Settings → Secrets → Actions`):
-
-| Secret | Where to get it |
-|--------|----------------|
-| `VERCEL_TOKEN` | vercel.com → Account Settings → Tokens |
-| `VERCEL_ORG_ID` | vercel.com → Your project's `.vercel/project.json` |
-| `VERCEL_PROJECT_ID` | vercel.com → Your project's `.vercel/project.json` |
-| `VITE_API_URL` | Your Railway backend URL |
-
-Now every push to `main` auto-builds and deploys! ✅
-
----
-
-### Option B: Render (Both on one platform)
-
-1. Go to [render.com](https://render.com) → **New** → **Blueprint**
-2. Connect your GitHub repo → Render reads `render.yaml`
-3. Set env vars: `GEMINI_API_KEY`, `OPENAI_API_KEY`
-4. Deploy — backend gets a URL, deploy frontend separately as a **Static Site**
-   - Build command: `cd frontend && npm install && npm run build`
-   - Publish directory: `frontend/dist`
-   - Env var: `VITE_API_URL=https://your-render-backend.onrender.com`
-
----
-
-## 🛠️ Local Development
+### 1. Clone the repository
 
 ```bash
-# 1. Start backend
+git clone https://github.com/Karthhikk18/AI-driven-Study--Buddy.git
+cd AI-driven-Study--Buddy
+```
+
+### 2. Configure environment variables
+
+Copy the example file and add your own credentials:
+
+```bash
+cp .env.example .env
+```
+
+Set the provider keys you intend to use. Generate a unique application secret for `SECRET_KEY`. Do not commit the populated `.env` file.
+
+### 3. Start the backend
+
+```bash
 cd backend
-python -m venv venv
-venv\Scripts\activate        # Windows
+python -m venv .venv
+```
+
+Activate the environment:
+
+**Windows PowerShell**
+```powershell
+.venv\Scripts\Activate.ps1
+```
+
+**macOS / Linux**
+```bash
+source .venv/bin/activate
+```
+
+Install dependencies and start the backend entry point:
+
+```bash
 pip install -r requirements.txt
 python app/server.py
+```
 
-# 2. Start frontend (new terminal)
+### 4. Start the frontend
+
+In a second terminal:
+
+```bash
 cd frontend
-npm install
+npm ci
 npm run dev
-# → http://localhost:3000
 ```
 
-### Environment Variables
+Use the local URL printed by Vite. Configure the frontend API URL using the environment configuration expected by the frontend.
 
-Copy `.env.example` → `.env` in the project root and add your API keys:
+## Build the frontend
 
-```env
-GEMINI_API_KEY="your_gemini_key"
-OPENAI_API_KEY="your_openai_key"   # optional
+```bash
+cd frontend
+npm ci
+npm run build
 ```
 
----
+## Deployment configuration
 
-## 🏗️ Architecture
+Deployment configuration files are included for Vercel, Railway, and Render:
 
-```
-Study-Buddy/
-├── backend/
-│   ├── app/
-│   │   ├── server.py          # Main HTTP server (stdlib only)
-│   │   ├── ai/                # LLM provider, prompts, agent
-│   │   ├── rag/               # Vector store (FAISS) + retriever
-│   │   ├── document_engine/   # PDF/image/link parsers
-│   │   └── ocr/               # Tesseract OCR pipeline
-│   ├── storage/               # Uploaded files + exports
-│   └── study_buddy.db         # SQLite database
-├── frontend/
-│   └── src/
-│       ├── pages/             # Dashboard, Chat, Flashcards, MindMap, Battle...
-│       ├── components/        # Sidebar, Header, FocusFlow, Heatmap...
-│       ├── services/api.ts    # Axios API client
-│       └── store/useStore.ts  # Zustand state management
-├── vercel.json                # Vercel SPA config
-├── railway.toml               # Railway deployment config
-├── Procfile                   # Process definition
-└── requirements.txt           # Python dependencies
-```
+- [Vercel configuration](vercel.json)
+- [Railway configuration](railway.toml)
+- [Render blueprint](render.yaml)
+- [Deployment workflow](.github/workflows/deploy.yml)
 
----
+Review each platform's root directory, build command, start command, and environment variables before deploying. Deployment configuration in the repository does not by itself confirm that a live deployment is healthy.
 
-## 📄 License
+## Security notes
 
-MIT — built with ❤️ using Python stdlib + React + TypeScript + TailwindCSS
+- Keep `.env` and provider credentials out of version control.
+- Use a unique, high-entropy `SECRET_KEY` in deployed environments.
+- Restrict CORS origins to the actual frontend domains before production use.
+- Review authentication and document-upload behavior before handling sensitive user files.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
